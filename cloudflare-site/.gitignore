@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.zip
+*.sqlite*
+.env
+.env.*
+!.env.example
+.dev.vars*
+cms-bootstrap.json
+deployment.json
+research/*
+!research/sources-images.md
+ido-*.jpg

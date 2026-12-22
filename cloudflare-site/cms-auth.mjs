@@ -1,0 +1,46 @@
+import bootstrap from './cms-bootstrap.json' with {type:'json'};
+export const AUTH_SCHEMA=`CREATE TABLE IF NOT EXISTS cms_owner (id INTEGER PRIMARY KEY CHECK(id=1), email TEXT NOT NULL, salt TEXT NOT NULL, password TEXT NOT NULL); CREATE TABLE IF NOT EXISTS cms_sessions (hash TEXT PRIMARY KEY, expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS cms_attempts (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL);`;
+const AUTH_OWNER='jimmy.rerambyha@ido.ga',COOKIE='__Host-ido_session';
+const authHex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('');
+export async function authDigest(s){return authHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))}
+function authRandom(){return authHex(crypto.getRandomValues(new Uint8Array(32)))}
+async function authPassword(password,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);return authHex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},key,256))}
+function authEqual(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let n=0;for(let i=0;i<a.length;i++)n|=a.charCodeAt(i)^b.charCodeAt(i);return n===0}
+function authCookie(request){return (request.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1)||''}
+function authResponse(data,status=200,cookie){const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};if(cookie)headers['Set-Cookie']=cookie;return Response.json(data,{status,headers})}
+export async function authIdentity(request,env){
+ const host=new URL(request.url).hostname;
+ if(env.LOCAL_DEV===true&&['localhost','127.0.0.1'].includes(host))return {email:AUTH_OWNER,token:'local-development-only'};
+ const token=authCookie(request);if(!/^[a-f0-9]{64}$/.test(token))return null;
+ const row=await env.IDO_DB.prepare('SELECT expires FROM cms_sessions WHERE hash=?').bind(await authDigest(token)).first();
+ return row&&row.expires>Date.now()?{email:AUTH_OWNER,token}:null;
+}
+async function authSession(env){const token=authRandom();await env.IDO_DB.prepare('INSERT INTO cms_sessions(hash,expires) VALUES(?,?)').bind(await authDigest(token),Date.now()+43200000).run();return `${COOKIE}=${token}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=43200`}
+export async function authAction(request,env,path){
+ if(request.method!=='POST')return authResponse({error:'Méthode non autorisée.'},405);
+ if(request.headers.get('Origin')!==new URL(request.url).origin)return authResponse({error:'Origine non autorisée.'},403);
+ if(path==='/admin/auth/logout'){const token=authCookie(request);if(token)await env.IDO_DB.prepare('DELETE FROM cms_sessions WHERE hash=?').bind(await authDigest(token)).run();return authResponse({ok:true},200,`${COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0`)}
+ if(!['/admin/auth/setup','/admin/auth/login'].includes(path))return authResponse({error:'Action introuvable.'},404);
+ const raw=await request.text();if(raw.length>2500)return authResponse({error:'Requête trop volumineuse.'},413);
+ let input;try{input=JSON.parse(raw)}catch{return authResponse({error:'Requête invalide.'},400)}
+ const now=Date.now(),ip=request.headers.get('CF-Connecting-IP')||'unknown',key=await authDigest('login:'+ip);
+ await env.IDO_DB.prepare('INSERT INTO cms_attempts(key,count,expires) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN expires<? THEN 1 ELSE count+1 END, expires=CASE WHEN expires<? THEN excluded.expires ELSE expires END').bind(key,now+900000,now,now).run();
+ const rate=await env.IDO_DB.prepare('SELECT count FROM cms_attempts WHERE key=?').bind(key).first();if(rate.count>8)return authResponse({error:'Trop de tentatives. Réessayez dans 15 minutes.'},429);
+ const owner=await env.IDO_DB.prepare('SELECT email,salt,password FROM cms_owner WHERE id=1').first();
+ if(path.endsWith('/setup')){
+  if(owner||now>bootstrap.expires||!authEqual(await authDigest(String(input.token||'')),bootstrap.hash))return authResponse({error:'Ce lien de configuration est invalide, expiré ou déjà utilisé.'},403);
+  if(input.email!==AUTH_OWNER||typeof input.password!=='string'||input.password.length<16||input.password.length>256)return authResponse({error:'Choisissez un mot de passe de 16 caractères minimum.'},400);
+  const salt=authRandom(),password=await authPassword(input.password,salt);
+  const result=await env.IDO_DB.prepare('INSERT OR IGNORE INTO cms_owner(id,email,salt,password) VALUES(1,?,?,?)').bind(AUTH_OWNER,salt,password).run();
+  if(result.meta.changes!==1)return authResponse({error:'Le compte est déjà configuré.'},409);
+ }else{
+  const salt=owner?.salt||'unconfigured-owner',password=await authPassword(String(input.password||'').slice(0,256),salt);
+  if(!owner||String(input.email||'').trim().toLowerCase()!==AUTH_OWNER||!authEqual(password,owner.password))return authResponse({error:'Adresse e-mail ou mot de passe incorrect.'},401);
+ }
+ await env.IDO_DB.batch([env.IDO_DB.prepare('DELETE FROM cms_attempts WHERE key=? OR expires<?').bind(key,now),env.IDO_DB.prepare('DELETE FROM cms_sessions WHERE expires<?').bind(now)]);
+ return authResponse({ok:true},200,await authSession(env));
+}
+export function authPage(setup=false){return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${setup?'Activer votre accès':'Connexion'} — IDO Studio</title><link rel="icon" href="/assets/favicon.svg"><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080e1b;color:#fff;font:16px system-ui;display:grid;place-items:center;padding:28px}main{width:min(100%,480px)}img{width:100px;margin-bottom:35px}.tag{color:#26bce9;font-size:12px;letter-spacing:.18em}h1{font-size:34px;line-height:1.15;margin:15px 0}p{color:#aabbd1;line-height:1.7}form{margin-top:28px}label{display:block;font-size:14px;margin:20px 0 8px}input{width:100%;border:1px solid #35445b;background:#101b2e;color:white;border-radius:8px;padding:14px;font:inherit}input:focus{outline:2px solid #21b7e3}button{margin-top:24px;width:100%;padding:15px;border:0;border-radius:8px;background:#21b7e3;font:600 16px system-ui;color:#07131e;cursor:pointer}button:disabled{opacity:.5}small{display:block;color:#8ca3bf;margin-top:10px;line-height:1.6}a{color:#48c7f1}#message{color:#ffb8ab;min-height:24px}footer{margin-top:30px;font-size:13px}</style></head><body><main><img src="/assets/logo.svg" alt="IDO"><div class="tag">IDO STUDIO · ADMINISTRATION</div><h1>${setup?'Active ton accès administrateur':'Heureux de te retrouver'}</h1><p>${setup?'Choisis ton mot de passe pour gérer les textes, images et pages du site. Aucune carte bancaire nécessaire.':'Connecte-toi pour modifier le site et publier tes changements.'}</p><form><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" value="${AUTH_OWNER}" required ${setup?'readonly':''}><label for="password">${setup?'Choisir un mot de passe':'Mot de passe'}</label><input id="password" type="password" autocomplete="${setup?'new-password':'current-password'}" minlength="${setup?'16':'1'}" maxlength="256" required>${setup?'<small>16 caractères minimum. Tu peux utiliser une phrase de plusieurs mots. Garde ce mot de passe dans ton gestionnaire de mots de passe.</small><label for="confirm">Confirmer le mot de passe</label><input id="confirm" type="password" autocomplete="new-password" minlength="16" maxlength="256" required>':''}<button type="submit">${setup?'Activer mon accès':'Se connecter'} →</button><p id="message" role="alert"></p></form><footer><a href="/">← Revenir au site</a>${setup?'':'<p>Mot de passe oublié ? La réinitialisation nécessite l’intervention du propriétaire de l’hébergement.</p>'}</footer></main><script>
+const setup=${setup};let token='';if(setup){token=new URLSearchParams(location.hash.slice(1)).get('token')||sessionStorage.getItem('ido-setup')||'';if(token)sessionStorage.setItem('ido-setup',token);history.replaceState(null,'','/admin/setup');if(!token){document.querySelector('#message').textContent='Ouvre le lien privé de configuration fourni pour activer ton accès.';document.querySelector('button').disabled=true}}
+document.querySelector('form').addEventListener('submit',async event=>{event.preventDefault();const button=document.querySelector('button'),message=document.querySelector('#message'),password=document.querySelector('#password').value;if(setup&&password!==document.querySelector('#confirm').value){message.textContent='Les deux mots de passe doivent être identiques.';return}button.disabled=true;message.textContent='Connexion en cours…';try{const response=await fetch('/admin/auth/'+(setup?'setup':'login'),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:document.querySelector('#email').value,password,token})});const data=await response.json();if(!response.ok)throw Error(data.error);sessionStorage.removeItem('ido-setup');location.replace('/admin/')}catch(error){message.textContent=error.message;button.disabled=false}});
+</script></body></html>`}

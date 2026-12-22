@@ -1,0 +1,12 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=path.dirname(fileURLToPath(import.meta.url));
+const catalog=await fs.readFile(path.join(root,'cms-catalog.json'),'utf8');
+const core=await fs.readFile(path.join(root,'cms-core.mjs'),'utf8');
+let worker=await fs.readFile(path.join(root,'cms-worker.mjs'),'utf8');
+worker=worker.replace(/^import .*?;\r?\n/gm,'');
+await fs.writeFile(path.join(root,'dist','_worker.js'),'const catalog='+catalog+';\n'+core.replaceAll('export ','')+'\n'+worker);
+await fs.copyFile(path.join(root,'cms-core.mjs'),path.join(root,'dist','admin','assets','core.mjs'));
+await fs.writeFile(path.join(root,'dist','_routes.json'),JSON.stringify({version:1,include:['/*'],exclude:['/assets/*','/robots.txt']}));
+console.log('Worker Cloudflare et interface d’administration préparés.');
