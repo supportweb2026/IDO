@@ -156,37 +156,37 @@ def ecrans():
 
 
 def carte():
-    """Contour réel du Gabon (Natural Earth 1:10 000 000) et les neuf chefs-lieux de province."""
+    """Contour réel du Gabon (Natural Earth 1:10 000 000) et les neuf chefs-lieux. SVG en ligne, animé par .suivi (site.css)."""
     contour = (ROOT / 'sources' / 'gabon.path').read_text().strip()
-    villes = [('Libreville', 9.45, .39, 1), ('Port-Gentil', 8.78, -.72, 1), ('Oyem', 11.58, 1.6, 1), ('Makokou', 12.86, .57, 1),
-              ('Lambaréné', 10.24, -.70, 1), ('Koulamoutou', 12.47, -1.13, 1), ('Franceville', 13.58, -1.63, 1),
-              ('Mouila', 11.06, -1.87, 1), ('Tchibanga', 11.02, -2.85, 1)]
-    pt = {n: ((lo - 8.6) * 100, (2.45 - la) * 100) for n, lo, la, _ in villes}
-    lx, ly = pt['Libreville']
-    b = f'<path d="{contour}" fill="{PIERRE}"/>'
-    for n, (x, y) in pt.items():
-        if n != 'Libreville':
-            b += f'<path d="M{lx:.0f} {ly:.0f}L{x:.0f} {y:.0f}" stroke="{BLEU}" stroke-width="2.5" opacity=".55"/>'
-    left = {'Port-Gentil'}
-    for n, (x, y) in pt.items():
-        big = n == 'Libreville'
-        b += disc(f'{x:.0f}', f'{y:.0f}', 15 if big else 7.5, BLEU if big or n == 'Port-Gentil' else CLAIR)
-        if big:
-            tx, ty, a, f = x - 24, y + 6, 'end', PIERRE
-        elif n in left:
-            tx, ty, a, f = x - 16, y + 6, 'end', PIERRE
-        else:
-            tx, ty, a, f = x + 14, y + 6, 'start', CLAIR
-        if n == 'Franceville':
-            tx, ty, a = x - 2, y + 28, 'middle'
-        if n == 'Koulamoutou':
-            tx, ty, a = x, y + 28, 'middle'
-        if n == 'Tchibanga':
-            tx, ty, a, f = x + 6, y + 38, 'middle', '#fff'
-        b += f'<text x="{tx:.0f}" y="{ty:.0f}" text-anchor="{a}" font-family="Archivo,Arial,sans-serif" font-size="{25 if big else 21}" font-weight="{700 if big else 500}" fill="{f}">{n}</text>'
-    (ASSETS / 'illus-gabon.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 0 720 650" fill="none">{b}</svg>', encoding='utf-8')
+    villes = [('Libreville', 9.45, .39), ('Port-Gentil', 8.78, -.72), ('Oyem', 11.58, 1.6), ('Makokou', 12.86, .57), ('Lambaréné', 10.24, -.70),
+              ('Koulamoutou', 12.47, -1.13), ('Franceville', 13.58, -1.63), ('Mouila', 11.06, -1.87), ('Tchibanga', 11.02, -2.85)]
+    lx, ly = 85, 206
+    b = f'<defs><pattern id="pts" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6.5" cy="6.5" r="1.7" fill="#5d87a0"/></pattern></defs><path class="pays-fond" d="{contour}" fill="url(#pts)" stroke="{BLEU}" stroke-width="1.6"/>'
+    routes = noms = ''
+    for n, lo, la in villes:
+        x, y = (lo - 8.6) * 100, (2.45 - la) * 100
+        if n == 'Libreville':
+            noms += f'<g class="capitale"><circle class="onde" cx="{lx}" cy="{ly}" r="34" stroke="{BLEU}" stroke-width="2"/>{disc(lx, ly, 13, BLEU)}<text x="{lx - 24}" y="{ly + 7}" text-anchor="end" font-size="25">{n}</text></g>'
+            continue
+        routes += f'<path class="route" pathLength="1" d="M{lx} {ly}Q{(lx + x) / 2 + 18:.0f} {(ly + y) / 2 - 40:.0f} {x:.0f} {y:.0f}" stroke="{BLEU}" stroke-width="2"/>'
+        tx, ty, a = {'Port-Gentil': (x - 16, y + 6, 'end'), 'Franceville': (x - 2, y + 30, 'middle'), 'Koulamoutou': (x, y + 30, 'middle'), 'Tchibanga': (x + 6, y + 34, 'middle')}.get(n, (x + 15, y + 7, 'start'))
+        noms += f'<g class="ville">{disc(f"{x:.0f}", f"{y:.0f}", 7.5, "currentColor")}<text x="{tx:.0f}" y="{ty:.0f}" text-anchor="{a}" font-size="20">{n}</text></g>'
+    return f'<svg class="carte-gabon" viewBox="-130 0 740 660" fill="none" role="img" aria-label="Carte du Gabon situant les neuf chefs-lieux de province, reliés à Libreville.">{b}{routes}{noms}</svg>'
+
+
+def couches():
+    """SNEC : quatre couches empilées, portant six volumes (les six produits). SVG en ligne."""
+    def dalle(cx, cy, w, e, cls):
+        h = w / 2
+        return (f'<g class="{cls}"><path class="cote" d="M{cx - w} {cy}L{cx} {cy + h}V{cy + h + e}L{cx - w} {cy + e}Z"/><path class="cote fonce" d="M{cx + w} {cy}L{cx} {cy + h}V{cy + h + e}L{cx + w} {cy + e}Z"/>'
+                f'<path class="dessus" d="M{cx} {cy - h}L{cx + w} {cy}L{cx} {cy + h}L{cx - w} {cy}Z"/></g>')
+    b = ''.join(dalle(300, 470 - i * 84, 250, 30, f'couche c{3 - i}') for i in range(4))
+    for i, (u, v, h) in enumerate([(-1, -1, 74), (0, -1, 104), (1, -1, 58), (-1, 1, 44), (0, 1, 66), (1, 1, 40)]):
+        x, y = 300 + (u * 70 - v * 48), 218 + (u * 35 + v * 24)
+        b += dalle(f'{x:.0f}' and round(x), round(y) - h, 34, h, 'volume')
+    return f'<svg class="couches" viewBox="30 40 540 600" fill="none" aria-hidden="true">{b}</svg>'
 
 
 def create_all():
-    for f in (stakk, gestia, auralis, echo, voiceiq, skatta, socle, equipe, mur, serveurs, ecrans, carte):
+    for f in (stakk, gestia, auralis, echo, voiceiq, skatta, socle, equipe, mur, serveurs, ecrans):
         f()

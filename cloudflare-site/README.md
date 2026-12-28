@@ -14,10 +14,12 @@ Prévisualisation : lancer un serveur HTTP sur `dist/`, ou `node cms-local.mjs` 
 
 ### Charte du site
 
-- **Logo debout** (`ido-debout.svg`, `ido-debout-blanc.svg`) : le logo officiel tourné de 90° vers la gauche, sans autre retouche. Le O est la tête, le D le corps, le i l’appui. Sur l’accueil il apparaît couché, puis se relève et se pose sur le bloc SNEC ; l’animation est coupée si le visiteur a demandé moins de mouvement.
-- **Couleurs** : calcaire `#e9ecee`, pierre `#303031`, bleu IDO `#3ec0f0` (formes et boutons, jamais du texte sur fond clair), nuit SNEC `#102f4a`, vert SNEC `#1cc6a9`.
-- **Police** : Archivo, hébergée sur le site (licence SIL OFL).
-- **Illustrations** (`visuals.py`) : dessinées avec les formes du logo, anneau, arche, barre et disque bleu. Contour du Gabon : Natural Earth, domaine public.
+- **Logo debout** (`ido-debout.svg`, `ido-debout-blanc.svg`) : le logo officiel tourné de 90° vers la gauche, sans autre retouche. Le O est la tête, le D le corps, le i l’appui.
+- **Scène d’accueil** (`sources/scene/`, three.js) : au défilement, le logo taillé dans la pierre se dresse, puis devient une structure de lumière. Après modification : `cd sources/scene && npm install && npm run build`, qui écrit `dist/assets/scene.js`. Si la 3D n’est pas disponible, l’image fixe `hero.webp` (ou `hero-mobile.webp`) reste affichée ; si le visiteur demande moins de mouvement, les textes se lisent à la suite.
+- **Mise en page** : barre de navigation flottante, plages claires et sombres emboîtées par un cran, textes suivis d’un visuel fixe (`.suivi`), vitrine de produits à faire défiler. Direction inspirée de terminal-industries.com ; aucun fichier de ce site n’est repris.
+- **Couleurs** : blanc, calcaire `#e9ecee` (cartes), pierre `#303031`, bleu IDO `#3ec0f0` (accent et boutons, jamais du texte sur fond clair), nuit `#0a1a26`.
+- **Polices** : Archivo pour les textes, Martian Mono pour les boutons et repères. Hébergées sur le site, licence SIL OFL.
+- **Illustrations** (`visuals.py`) : dessinées avec les formes du logo. La carte et les couches SNEC sont intégrées à la page pour être animées. Contour du Gabon : Natural Earth, domaine public.
 - **Photos** : uniquement pour illustrer, toujours avec la mention « Photo d’illustration ». Voir `research/sources-images.md`.
 
 ## Administration IDO Studio
