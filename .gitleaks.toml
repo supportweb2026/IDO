@@ -1,0 +1,12 @@
+# À copier en .gitleaks.toml à la racine du dépôt. Configuration gitleaks (standard S09 du Kit IDO) : règles par défaut, plus une seule exception.
+[extend]
+useDefault = true
+
+# Clé publique Supabase (publishable / anon) des anciens .env Lovable : faite pour le navigateur,
+# ce n'est pas un secret. Seules ces variables, et seulement dans un fichier .env, sont ignorées.
+[[allowlists]]
+description = "Clé publique Supabase des anciens .env Lovable"
+condition = "AND"
+regexTarget = "line"
+regexes = ['''^\s*"?(VITE_)?SUPABASE_(PUBLISHABLE_KEY|ANON_KEY|PROJECT_ID|URL)"?\s*=''']
+paths = ['''(^|/)\.env$''']
