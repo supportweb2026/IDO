@@ -24,16 +24,16 @@ function decouper(element,parLettre){
 // Accueil : la scène et les textes avancent avec le défilement.
 const hero=document.querySelector('.hero');
 if(hero&&!calme){
- const [a,b,c]=['.hero-a','.hero-b','.hero-c'].map(s=>hero.querySelector(s)),canvas=hero.querySelector('canvas');
- const lettres=edition?null:[decouper(b,true),decouper(c,true)];
+ const [a,c]=['.hero-a','.hero-c'].map(s=>hero.querySelector(s)),canvas=hero.querySelector('canvas');
+ const lettres=edition?null:decouper(c,true);
  let scene,cible=0,p=0,image=0;
  const ecrire=(l,t)=>{const n=Math.round(t*l.length);l.forEach((e,i)=>{e.className=i>=n?'l':t<1&&i>n-3?'l neuf':'l vu'})};
  const poser=()=>{
   hero.style.setProperty('--p',p.toFixed(3));
   const montrer=(e,o)=>{e.style.opacity=o;e.style.visibility=o>0?'visible':'hidden'};
   montrer(a,1-borne(p,.05,.14));a.style.transform=`translateY(${-borne(p,0,.16)*60}px)`;
-  montrer(b,borne(p,.22,.24)*(1-borne(p,.47,.53)));montrer(c,borne(p,.55,.57));
-  if(lettres){ecrire(lettres[0],borne(p,.22,.38));ecrire(lettres[1],borne(p,.56,.86))}
+  montrer(c,borne(p,.46,.48));
+  if(lettres)ecrire(lettres,borne(p,.47,.82));
   scene?.peindre(p);
  };
  const tour=()=>{image=0;p+=(cible-p)*.16;if(Math.abs(cible-p)<.0006)p=cible;poser();if(p!==cible)image=requestAnimationFrame(tour)};
@@ -78,12 +78,11 @@ if(form){
  form.addEventListener('submit',event=>{
   event.preventDefault(); if(!form.reportValidity())return;
   const data=new FormData(form);
-  const text=`Bonjour IDO,\n\nJe suis ${data.get('name').trim()}${data.get('company').trim()?' — '+data.get('company').trim():''}.\nJe souhaite vous parler de : ${data.get('service')}.\n\n${data.get('message').trim()}`;
-  const config=JSON.parse(document.querySelector('#ido-site-config')?.textContent||'{}');
-  const number=String(config.whatsapp||'24177970255').replace(/\D/g,'');
-  const url='https://wa.me/'+number+'?text='+encodeURIComponent(text);
-  const fallback=document.querySelector('#whatsapp-fallback');fallback.href=url;fallback.hidden=false;
-  window.open(url,'_blank','noopener,noreferrer');
-  document.querySelector('#form-status').textContent='Votre message est prêt. Confirmez son envoi dans WhatsApp. Si l’onglet ne s’ouvre pas, utilisez le lien ci-dessous.';
+  const objet=`${data.get('service')}${data.get('company').trim()?' : '+data.get('company').trim():''}`;
+  const texte=`Bonjour,\n\nJe suis ${data.get('name').trim()}${data.get('company').trim()?', '+data.get('company').trim():''}.\nJe souhaite vous parler de : ${data.get('service')}.\n\n${data.get('message').trim()}`;
+  const adresse=JSON.parse(document.querySelector('#ido-site-config')?.textContent||'{}').email||'contact@ido.ga',etat=document.querySelector('#form-status'),copier=document.querySelector('#copier');
+  copier.hidden=false;copier.onclick=()=>navigator.clipboard.writeText(texte).then(()=>{etat.textContent=`Message copié. Collez-le dans un e-mail adressé à ${adresse}.`},()=>{etat.textContent=`La copie n’a pas fonctionné. Écrivez-nous directement à ${adresse}.`});
+  etat.textContent=`Votre messagerie s’ouvre avec le message prêt à envoyer. Si rien ne s’ouvre, copiez-le et envoyez-le à ${adresse}.`;
+  location.href='mailto:'+adresse+'?subject='+encodeURIComponent(objet)+'&body='+encodeURIComponent(texte.replace(/\n/g,'\r\n'));
  });
 }

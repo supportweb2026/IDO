@@ -21,7 +21,7 @@ async function ensure(env){
 async function migrate(env,body,now){
  const stale="COALESCE(json_extract(body,'$.catalog'),1)<>?",v=catalog.version;
  await env.IDO_DB.batch([
-  env.IDO_DB.prepare('INSERT INTO cms_history(id,body,revision,created,actor,event) SELECT lower(hex(randomblob(16))),body,revision,?,?,? FROM cms_documents WHERE '+stale).bind(now,'Mise à jour du site','Avant refonte',v),
+  env.IDO_DB.prepare('INSERT INTO cms_history(id,body,revision,created,actor,event) SELECT lower(hex(randomblob(16))),body,revision,?,?,? FROM cms_documents WHERE '+stale).bind(now,'Mise à jour du site','Avant mise à jour',v),
   env.IDO_DB.prepare('UPDATE cms_documents SET body=?,revision=revision+1,updated=?,actor=? WHERE '+stale).bind(body,now,'Mise à jour du site',v)
  ]);
 }

@@ -8,7 +8,7 @@ Pages : accueil, produits, SNEC, STAKK, expertises (`/solutions/`), sites et tar
 
 `dist/` est le dossier à publier. `build.py` régénère les pages, le sitemap, les en-têtes et les illustrations. Le CSS (`site.css`) et le JavaScript sont dans `dist/assets/`.
 
-Le formulaire public prépare un message WhatsApp et ne stocke rien. Aucun outil de suivi n’est intégré.
+Le formulaire public prépare un e-mail vers contact@ido.ga et ne stocke rien. Aucun outil de suivi n’est intégré.
 
 Prévisualisation : lancer un serveur HTTP sur `dist/`, ou `node cms-local.mjs` pour le site avec son administration. Publication : téléverser le contenu de `dist/` dans Cloudflare Pages. Conserver tous les enregistrements DNS de messagerie et services distincts.
 

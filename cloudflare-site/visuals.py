@@ -187,6 +187,45 @@ def couches():
     return f'<svg class="couches" viewBox="30 40 540 600" fill="none" aria-hidden="true">{b}</svg>'
 
 
+def _d(x, y, r): return f'<circle class="d" cx="{x}" cy="{y}" r="{r}"/>'
+def _o(x, y, r): return f'<circle cx="{x}" cy="{y}" r="{r}"/>'
+def _r(x, y, w, h, r=3): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}"/>'
+def _p(d): return f'<path d="{d}"/>'
+
+
+# Pictogrammes des pages Expertises : trait de même épaisseur et disque bleu du logo (grille de 48).
+PICTOS = {
+    'portail': _p('M7 41h34M12 41V24M24 41V24M36 41V24M7 20 24 8l17 12z') + _d(24, 15.8, 2.8),
+    'gestion': _p('M7 41h34M13 41V29M24 41V20M35 41V25') + _d(35, 13, 5),
+    'mobile': _r(13, 5, 22, 38, 5) + _p('M21 12h6') + _d(24, 34.5, 3.6),
+    'integration': _r(6, 6, 16, 16) + _r(26, 26, 16, 16) + _p('M30 14h4v4M18 34h-4v-4') + _d(34, 14, 5) + _d(14, 34, 5),
+    'cadrer': _p('M7 16V7h9M32 7h9v9M41 32v9h-9M16 41H7v-9') + _d(24, 24, 6.5),
+    'eprouver': _p('M39 21a16 16 0 1 1-10-12M16 24l7 7 12-14') + _d(38, 10, 4.5),
+    'deployer': _p('M15 21 31 12M16 24h15M15 27l16 9') + _o(36, 10, 4.5) + _o(36, 24, 4.5) + _o(36, 38, 4.5) + _d(11, 24, 6),
+    'transmettre': _p('M24 18c-4-3-10-4-17-3v24c7-1 13 0 17 3 4-3 10-4 17-3V15c-7-1-13 0-17 3zM24 18v24') + _d(24, 8, 4.5),
+    'code': _p('M15 13 5 24l10 11M33 13l10 11-10 11') + _d(24, 24, 5),
+    'infrastructure': _r(7, 7, 34, 14) + _r(7, 27, 34, 14) + _p('M25 14h9M25 34h9') + _d(15, 14, 3) + _d(15, 34, 3),
+    'donnees': '<ellipse cx="24" cy="12" rx="15" ry="6"/>' + _p('M9 12v24c0 3.3 6.7 6 15 6s15-2.7 15-6V12M9 24c0 3.3 6.7 6 15 6s15-2.7 15-6') + _d(32, 34.5, 2.6),
+    'ia': _p('M24 16v-5M24 32v5M16 24h-5M32 24h5') + _o(24, 7.5, 3.5) + _o(24, 40.5, 3.5) + _o(7.5, 24, 3.5) + _o(40.5, 24, 3.5) + _d(24, 24, 7),
+    'securite': _p('M24 5l16 6v12c0 9-6 16-16 20C14 39 8 32 8 23V11zM24 25v7') + _d(24, 20.5, 5),
+    'hebergement': _p('M14 38a9 9 0 0 1-1.5-17.9A12.5 12.5 0 0 1 36.6 18 10 10 0 0 1 35 38z') + _d(24, 28, 4.6),
+    'domaine': _o(24, 24, 18) + '<ellipse cx="24" cy="24" rx="7.5" ry="18"/>' + _p('M6 24h36') + _d(37, 11, 5.5),
+    'messagerie': _r(5, 12, 36, 27, 4) + _p('M7 16l16 13 16-13') + _d(40, 11, 5.5),
+    'assistance': _p('M9 27v-4a15 15 0 0 1 30 0v4M39 36c0 4-4 6-9 6') + _r(5, 25, 8, 12) + _r(35, 25, 8, 12) + _d(26, 42, 4),
+    'direction': _o(24, 24, 18) + _p('M33 15l-5.5 12.500L15 33l5.500-12.500z') + _d(24, 24, 3.2),
+    'pme': _r(5, 15, 38, 26, 4) + _p('M16 15v-3a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v3M5 27h38') + _d(24, 27, 4.5),
+    'connectee': _r(9, 9, 30, 22) + _p('M4 40h40') + _d(24, 20, 5),
+    'start': _r(5, 8, 38, 32, 4) + _p('M5 18h38M13 26h13M13 32h21') + _d(12, 13, 2.6),
+    'business': _p('M6 38 18 25l8 7 9-11') + _p('M6 8v34h36') + _d(38, 14, 5.5),
+    'premium': _o(22, 16, 8) + _p('M6 41v-1a16 16 0 0 1 32 0v1') + _d(39, 11, 5),
+    'e-commerce': _p('M4 8h6l6 23h20l6-16H12') + _d(19, 40, 4) + _d(33, 40, 4),
+    'platform': _r(7, 7, 14, 14) + _r(27, 7, 14, 14) + _r(7, 27, 14, 14) + _d(34, 34, 8),
+}
+
+
+def picto(nom): return f'<svg class="picto" viewBox="0 0 48 48" aria-hidden="true">{PICTOS[nom]}</svg>'
+
+
 def create_all():
     for f in (stakk, gestia, auralis, echo, voiceiq, skatta, socle, equipe, mur, serveurs, ecrans):
         f()

@@ -1,4 +1,4 @@
-/* IDO : le rocher, l'aube, puis la structure. Voir README, « Charte du site ». */
+/* IDO : l'aube, puis la structure. Voir README, « Charte du site ». */
 @font-face{font-family:Archivo;src:url(/assets/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:Repere;src:url(/assets/martian-mono.woff2) format('woff2');font-weight:100 800;font-display:swap}
 :root{--calcaire:#e9ecee;--clair:#fff;--pierre:#303031;--encre:#0a2233;--schiste:#4c5c67;--trait:#ccd5da;--bleu:#3ec0f0;--nuit:#0a1a26;--vert:#1cc6a9;--barre:68px;--haut:18px;
@@ -70,7 +70,7 @@ nav .btn{margin-left:10px}
 .section-appel::after{content:none}
 
 /* Ouverture de l'accueil : la scène suit le défilement (sources/scene) */
-.hero{background:var(--nuit);color:#fff;height:480svh}
+.hero{background:var(--nuit);color:#fff;height:430svh}
 .hero-fixe{position:sticky;top:0;height:100svh;overflow:hidden}
 .hero-image img,.hero canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-image img{filter:brightness(calc(1 - var(--p,0) * .95))}
@@ -80,8 +80,7 @@ nav .btn{margin-left:10px}
 .hero-a{inset:auto 0 clamp(36px,7svh,80px);padding-inline:20px;display:flex;flex-direction:column;align-items:center;text-align:center;text-shadow:0 1px 24px #0a1a2666}
 .hero-a h1{max-width:21ch;font-size:clamp(2.35rem,min(5.2vw,9.4svh),5.4rem)}
 .hero-a .btn{text-shadow:none}
-.hero-b,.hero-c{left:max(clamp(20px,4vw,56px),(100vw - 1320px)/2);top:50%;translate:0 -50%;width:min(50vw,740px);max-width:none;letter-spacing:-.042em;line-height:1.05;text-shadow:0 0 34px #0a1a2699}
-.hero-b{font-size:clamp(2.4rem,5vw,5rem);text-wrap:balance;top:auto;bottom:13svh;translate:none}
+.hero-c{left:max(clamp(20px,4vw,56px),(100vw - 1320px)/2);top:50%;translate:0 -50%;width:min(50vw,740px);max-width:none;letter-spacing:-.042em;line-height:1.05;text-shadow:0 0 34px #0a1a2699}
 .hero-c{font-size:clamp(1.6rem,2.9vw,2.9rem);line-height:1.14;letter-spacing:-.032em}
 .hero .l{opacity:0}.hero .l.vu{opacity:1}.hero .l.neuf{opacity:1;color:var(--bleu)}
 .lu{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -148,6 +147,12 @@ nav .btn{margin-left:10px}
 .colonnes{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .colonnes.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .colonnes>div{background:var(--calcaire);border-radius:16px;padding:clamp(24px,2vw,32px);display:flex;flex-direction:column;min-height:270px}
+.picto{display:block;flex:none;width:60px;height:60px;margin-bottom:34px;fill:none;stroke:var(--encre);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.picto .d{fill:var(--bleu);stroke:none}
+.etapes li:has(.picto)::before{float:right;margin:0}
+.offre .picto{width:76px;height:76px;margin-bottom:26px}
+.technos dt{display:flex;align-items:center;gap:20px}.technos .picto{width:44px;height:44px;margin:0}
+.technos dd{align-self:center}
 .colonnes h3{margin-bottom:14px;font-size:1.55rem}
 .colonnes p{color:var(--schiste);margin-bottom:28px}
 .colonnes p:last-child{margin-bottom:0}
@@ -213,9 +218,6 @@ nav .btn{margin-left:10px}
 .bandeau .lead{margin:26px 0 30px}
 .equipe{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,6vw,96px);align-items:center}
 .equipe .photo{aspect-ratio:4/3;border-radius:16px;overflow:hidden}
-.lettres{display:flex;align-items:flex-end;justify-content:center;gap:clamp(40px,10vw,150px)}
-.lettres figure:first-child{width:min(46%,420px)}.lettres figure:last-child{width:min(26%,234px)}
-.lettres figcaption{margin-top:20px;color:var(--schiste)}
 
 /* Pages intérieures : l'horizon */
 .ouverture{color:#fff;background:linear-gradient(#a9cfe0,#dfe6e4 46%,#f0dfcc) top/100% 60% no-repeat,var(--nuit);overflow:visible}
@@ -286,7 +288,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);outline:none;bo
 .appel p{margin:26px auto 0;font-size:1.15rem;color:#c3d3dd}
 .appel-actions{display:flex;align-items:center;justify-content:center;gap:26px;flex-wrap:wrap}
 .section-appel .btn.primary:hover{background:#fff;color:var(--encre)}
-.appel .tel{font-size:1.2rem}
+.mail{font-weight:500;text-decoration-line:underline;text-decoration-color:var(--bleu);text-decoration-thickness:2px;text-underline-offset:6px}
+.mail:hover{text-decoration-color:currentColor}
+.appel .mail{font-size:clamp(1.35rem,2vw,1.7rem)}
+.contact .mail{font-size:clamp(1.6rem,2.5vw,2.2rem);letter-spacing:-.03em}
 footer{color:#d5dee4;padding:90px 0 30px;background:var(--nuit)}
 .pied{display:grid;grid-template-columns:2fr 1fr 1.35fr 1.35fr;gap:40px}
 .pied-marque .marque img{height:190px;width:auto}
@@ -313,7 +318,7 @@ nav.open{display:flex}
 .sous-menu::before{content:none}
 .sous-menu a{padding:6px 10px;color:#b9cbd6}
 nav .btn{margin:14px 0 0;padding:18px}
-.hero-b,.hero-c{inset-inline:20px;width:auto;top:auto;bottom:11svh;translate:none;text-align:center;text-wrap:balance}
+.hero-c{inset-inline:20px;width:auto;top:auto;bottom:11svh;translate:none;text-align:center;text-wrap:balance}
 .hero-a .actions{flex-direction:column;align-self:stretch}
 .snec-grille,.snec-bande .snec-grille,.equipe,.produit .wrap,.offre,.contact{grid-template-columns:minmax(0,1fr)}
 .snec-bande .snec-logo img{width:200px;margin-inline:0}
@@ -349,6 +354,6 @@ html{scroll-behavior:auto}*,::before,::after{transition:none!important;animation
 .hero{height:auto}.hero-fixe{position:static;height:auto}
 .hero-image img{height:100svh;position:relative}
 .hero-a{top:auto;bottom:auto;transform:translateY(calc(-100% - 60px))}
-.hero-b,.hero-c{position:static;translate:none;margin:0 auto 60px;text-align:center;width:min(100% - 40px,900px)}.hero-b{margin-top:70px}
+.hero-c{position:static;translate:none;margin:0 auto 60px;text-align:center;width:min(100% - 40px,900px)}.hero-c{margin-top:70px}
 }
 @media(scripting:none){.titre.attente h2{color:inherit}}
