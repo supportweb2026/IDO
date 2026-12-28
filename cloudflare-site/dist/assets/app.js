@@ -1,3 +1,4 @@
+// Interactions du site IDO.
 const racine=new URL('.',document.currentScript.src);
 const toggle=document.querySelector('.menu-toggle');
 const nav=document.querySelector('#nav');

@@ -53,5 +53,11 @@ test('Un contenu enregistré avec l’ancienne mise en page est archivé puis re
  }
  const rows=(await db.prepare('SELECT * FROM cms_documents').all()).results;assert.deepEqual(rows.map(r=>r.revision),[4,4]);
  const history=(await db.prepare('SELECT * FROM cms_history').all()).results;assert.equal(history.length,2);assert.ok(history[0].body.includes('Ancien titre'));
+ // L'ancienne version réécrit son contenu pendant la bascule : la même instance s'en remet.
+ const isolate=(await import('./cms-worker.mjs?isolate=1')).default,lire=async()=>(await isolate.fetch(new Request('https://ido.ga/contact/'),{IDO_DB:db,ASSETS:staticAssets})).text();
+ await db.prepare('UPDATE cms_documents SET body=?').bind(old).run();assert.ok((await lire()).includes('contact@ido.ga'));
+ // Une version plus récente du contenu n'est ni affichée à moitié, ni écrasée.
+ const futur=JSON.stringify({...JSON.parse(old),catalog:catalog.version+1});await db.prepare('UPDATE cms_documents SET body=?').bind(futur).run();
+ assert.ok((await lire()).includes('contact@ido.ga'));assert.equal((await db.prepare('SELECT body FROM cms_documents').first()).body,futur);
  db.close();
 });

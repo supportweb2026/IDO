@@ -12,14 +12,14 @@ async function ensure(env){
  if(!initialized)initialized=(async()=>{
   await env.IDO_DB.exec(SCHEMA.replaceAll('; CREATE',';\nCREATE'));const body=JSON.stringify(catalog.default),now=new Date().toISOString();
   await env.IDO_DB.batch(['draft','published'].map(id=>env.IDO_DB.prepare('INSERT OR IGNORE INTO cms_documents (id,body,revision,updated,actor) VALUES (?,?,0,?,?)').bind(id,body,now,'Initialisation')));
-  await migrate(env,body,now);
+  await migrate(env);
  })().catch(e=>{initialized=undefined;throw e});
  await initialized;
 }
 // Quand la mise en page change (catalog.version), les contenus enregistrés pour l'ancienne ne correspondent plus :
 // on les archive dans l'historique, puis brouillon et version publiée repartent du nouveau contenu. Sans effet ensuite.
-async function migrate(env,body,now){
- const stale="COALESCE(json_extract(body,'$.catalog'),1)<>?",v=catalog.version;
+async function migrate(env){
+ const stale="COALESCE(json_extract(body,'$.catalog'),1)<?",v=catalog.version,body=JSON.stringify(catalog.default),now=new Date().toISOString();
  await env.IDO_DB.batch([
   env.IDO_DB.prepare('INSERT INTO cms_history(id,body,revision,created,actor,event) SELECT lower(hex(randomblob(16))),body,revision,?,?,? FROM cms_documents WHERE '+stale).bind(now,'Mise à jour du site','Avant mise à jour',v),
   env.IDO_DB.prepare('UPDATE cms_documents SET body=?,revision=revision+1,updated=?,actor=? WHERE '+stale).bind(body,now,'Mise à jour du site',v)
@@ -46,7 +46,14 @@ async function identity(request,env){
 }
 async function csrf(user){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('IDO-CSRF:'+user.token)))).map(v=>v.toString(16).padStart(2,'0')).join('')}
 async function bodyJson(request,max=900000){const raw=await request.text();if(raw.length>max)throw new Error('Le contenu est trop volumineux.');return JSON.parse(raw)}
-async function read(env,id){const row=await env.IDO_DB.prepare('SELECT body,revision,updated,actor FROM cms_documents WHERE id=?').bind(id).first();return {...row,state:JSON.parse(row.body)}}
+async function read(env,id){
+ const charger=async()=>{const row=await env.IDO_DB.prepare('SELECT body,revision,updated,actor FROM cms_documents WHERE id=?').bind(id).first();return {...row,state:JSON.parse(row.body)}};
+ let doc=await charger();
+ // Pendant un déploiement, l'ancienne version du site peut encore réécrire son propre contenu : on remigre.
+ if((doc.state.catalog??1)<catalog.version){await migrate(env);doc=await charger()}
+ // Contenu d'une version plus récente que ce code : ne pas l'afficher à moitié, ni y toucher.
+ return doc.state.catalog===catalog.version?doc:{...doc,state:clone(catalog.default)};
+}
 async function api(request,env,user,path){
  await ensure(env);const method=request.method;
  if(!['GET','HEAD'].includes(method)){

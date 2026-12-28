@@ -1,4 +1,4 @@
-/* IDO : l'aube, puis la structure. Voir README, « Charte du site ». */
+/* IDO, charte du site : l'aube, puis la structure. Voir README, « Charte du site ». */
 @font-face{font-family:Archivo;src:url(/assets/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:Repere;src:url(/assets/martian-mono.woff2) format('woff2');font-weight:100 800;font-display:swap}
 :root{--calcaire:#e9ecee;--clair:#fff;--pierre:#303031;--encre:#0a2233;--schiste:#4c5c67;--trait:#ccd5da;--bleu:#3ec0f0;--nuit:#0a1a26;--vert:#1cc6a9;--barre:68px;--haut:18px;

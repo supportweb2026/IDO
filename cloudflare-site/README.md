@@ -49,3 +49,7 @@ Séquence de génération : `build.py`, puis `cms-build.py`, puis `cms-package.m
 `cms-local.mjs` fournit un environnement de test avec SQLite sur `http://127.0.0.1:8792/admin/`. Son accès de développement ne fonctionne qu’avec un environnement local booléen et un hôte loopback ; cet environnement ne fait pas partie des variables Cloudflare. Les données de test locales sont dans `research/cms-local.sqlite` et ne sont pas incluses dans le déploiement.
 
 Tests : `node --test cms.test.mjs`. Ils vérifient l’authentification, les JWT signés, les protections CSRF, la persistance, les conflits de révisions, la séparation brouillon/publication, la restauration et les imports de médias. La sélection de texte, l’enregistrement après rechargement et la publication ont aussi été vérifiés dans le navigateur local.
+
+## Mise en ligne
+
+Le projet Cloudflare Pages `ido-ga` reçoit directement le dossier `dist/` (branche de production `main`) : fusionner sur GitHub ne met pas le site en ligne. Pendant une trentaine de secondes, l’ancienne et la nouvelle version répondent en parallèle. Attendre une minute, purger du cache les adresses `site.css?v=…`, `app.js?v=…` et `plaquette-ido.pdf?v=…`, puis vérifier les pages. Augmenter `version` dans `cms-build.py` quand le contenu par défaut change.
