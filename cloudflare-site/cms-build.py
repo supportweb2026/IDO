@@ -35,7 +35,7 @@ class Tree(HTMLParser):
     def handle_charref(self,n):self.stack[-1].children.append('&#'+n+';')
     def handle_decl(self,d):self.stack[-1].children.append('<!'+d+'>')
 
-catalog={'version':1,'templates':{},'pages':[],'assets':[]}
+catalog={'version':2,'templates':{},'pages':[],'assets':[]}
 def editable(node,tid,label):
     fields=[]
     def field(value,kind,label):
@@ -63,8 +63,9 @@ def editable(node,tid,label):
     walk(node)
     catalog['templates'][tid]={'id':tid,'label':label,'html':node.serialize(),'fields':fields}
 
-titles={'/':'Accueil','/solutions/':'Nos solutions','/sites-internet/':'Sites & tarifs','/cloud-maintenance/':'Cloud & maintenance','/stakk/':'STAKK','/snec/':'SNEC','/a-propos/':'À propos','/contact/':'Contact','/confidentialite/':'Confidentialité'}
-default={'values':{},'pages':[],'theme':{'accent':'#21b7e3','background':'#080e1b'},'contact':{'phone1':'+241 77 97 02 55','phone2':'+241 66 53 96 98','address':'Quartier Louis, Libreville','hours':'Lundi au vendredi · 08h00 – 17h30'},'revision':0}
+titles={'/':'Accueil','/produits/':'Produits','/snec/':'SNEC','/stakk/':'STAKK','/solutions/':'Expertises','/sites-internet/':'Sites internet et tarifs','/cloud-maintenance/':'Hébergement et infogérance','/a-propos/':'À propos','/contact/':'Contact','/confidentialite/':'Confidentialité'}
+# « catalog » marque la version de mise en page : voir migrate() dans cms-worker.mjs.
+default={'catalog':catalog['version'],'values':{},'pages':[],'theme':{'accent':'#3ec0f0','background':'#e9ecee'},'contact':{'phone1':'+241 77 97 02 55','phone2':'+241 66 53 96 98','address':'Quartier Louis, Libreville','hours':'Lundi au vendredi · 08h00 – 17h30'},'revision':0}
 for index,(path,name) in enumerate(titles.items()):
     file=OUT/path.strip('/')/'index.html' if path!='/' else OUT/'index.html'
     tree=Tree(file.read_text(encoding='utf-8')).root
@@ -98,9 +99,9 @@ for index,(path,name) in enumerate(titles.items()):
 
 # Safe, code-free section blocks available in every page.
 blocks={
- 'new-text':'<section class="section wrap"><p class="eyebrow">Votre rubrique</p><h2>Votre titre</h2><p>Présentez votre activité, votre offre ou une information importante.</p></section>',
- 'new-photo':'<section class="section wrap"><div class="split"><div><p class="eyebrow">Votre rubrique</p><h2>Votre titre</h2><p>Un texte pour accompagner votre image.</p><a class="btn primary" href="/contact/">Nous contacter <span aria-hidden="true">↗</span></a></div><figure class="editorial-photo"><img src="/assets/collaboration.webp" alt="Image de présentation" width="1200" height="800" loading="lazy"></figure></div></section>',
- 'new-callout':'<section class="section wrap"><div class="offer-banner"><div><p class="eyebrow">Votre offre</p><h2>Un titre qui donne envie d’en savoir plus.</h2><p>Expliquez ce que vous proposez.</p><a class="btn primary" href="/contact/">Parlons-en <span aria-hidden="true">↗</span></a></div></div></section>'}
+ 'new-text':'<section class="section"><div class="wrap"><div class="titre"><h2>Votre titre</h2><p>Présentez votre activité, votre offre ou une information importante.</p></div></div></section>',
+ 'new-photo':'<section class="section section-claire"><div class="wrap"><div class="equipe"><figure class="photo"><img src="/assets/photo-equipe.webp" alt="Image de présentation" width="1400" height="932" loading="lazy"></figure><div><div class="titre"><h2>Votre titre</h2></div><p>Un texte pour accompagner votre image.</p><a class="btn primary" href="/contact/">Nous contacter</a></div></div></div></section>',
+ 'new-callout':'<section class="section"><div class="wrap"><div class="appel"><div><h2>Votre annonce</h2><p>Expliquez ce que vous proposez.</p></div><a class="btn primary" href="/contact/">Nous contacter</a></div></div></section>'}
 for key,markup in blocks.items():editable(Tree(markup).root.children[0],key,{'new-text':'Texte & titre','new-photo':'Texte avec image','new-callout':'Mise en avant & bouton'}[key])
 for p in sorted((OUT/'assets').iterdir()):
     if p.suffix.lower()in ['.webp','.jpg','.png','.svg','.pdf'] and p.name!='logo-original.svg':catalog['assets'].append({'id':p.name,'name':p.name,'url':'/assets/'+p.name,'type':'document' if p.suffix=='.pdf' else 'image','size':p.stat().st_size})

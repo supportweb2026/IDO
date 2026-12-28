@@ -2,23 +2,29 @@
 
 Site vitrine français et responsive, avec administration de contenu sur Cloudflare Pages et D1, destiné à ido.ga.
 
-Le contenu provient du document « contenu site IDO.docx » et de « PLAQUETTE_IDO_2025.pdf ». Le logo SVG fourni est conservé ; une variante blanche recadrée est utilisée sur le fond sombre.
+Refonte de décembre 2026 : logo présenté debout, produits et SNEC mis en avant, illustrations vectorielles à la place des photos, ton institutionnel.
 
-Pages : accueil, solutions, sites et tarifs, cloud et maintenance, STAKK, SNEC, à propos, contact et confidentialité. Les références clients sont celles de la plaquette ; aucun résultat de projet ni témoignage n’a été inventé.
+Pages : accueil, produits, SNEC, STAKK, expertises (`/solutions/`), sites et tarifs, hébergement et infogérance, à propos, contact et confidentialité. Les références clients sont celles de la plaquette ; aucun résultat de projet, certification ni témoignage n’est affirmé. Les produits sont décrits par ce qu’ils font, sans annoncer de clients ni de date de disponibilité.
 
-`dist/` est le dossier à publier. `build.py` régénère les pages, le sitemap, les en-têtes et le logo à partir des assets existants. Le CSS et le JavaScript sont dans `dist/assets/`.
+`dist/` est le dossier à publier. `build.py` régénère les pages, le sitemap, les en-têtes et les illustrations. Le CSS (`site.css`) et le JavaScript sont dans `dist/assets/`.
 
-Le formulaire public prépare un message WhatsApp et ne stocke rien. Il n’existe aucun envoi de formulaire par e-mail. L’administration IDO Studio est décrite ci-dessous. Aucun outil de suivi n’est intégré.
+Le formulaire public prépare un message WhatsApp et ne stocke rien. Aucun outil de suivi n’est intégré.
 
-Prévisualisation : lancer un serveur HTTP sur `dist/`. Publication : téléverser le contenu de `dist/` dans Cloudflare Pages, puis associer ido.ga au projet. Conserver tous les enregistrements DNS de messagerie et services distincts.
+Prévisualisation : lancer un serveur HTTP sur `dist/`, ou `node cms-local.mjs` pour le site avec son administration. Publication : téléverser le contenu de `dist/` dans Cloudflare Pages. Conserver tous les enregistrements DNS de messagerie et services distincts.
 
-Visuels ajoutés le 21 octobre 2026 : photos Pexels optimisées en WebP, illustrations SVG STAKK/SNEC et maquettes de sites. Le module visuals.py enrichit les pages lors de la génération. Les sources et les crédits sont conservés dans research/sources-images.md. Les styles complémentaires figurent dans dist/assets/images.css. Le paquet initial ido-cloudflare.zip est conservé ; la mise à jour est dans ido-images-cloudflare.zip.
+### Charte du site
+
+- **Logo debout** (`ido-debout.svg`, `ido-debout-blanc.svg`) : le logo officiel tourné de 90° vers la gauche, sans autre retouche. Le O est la tête, le D le corps, le i l’appui. Sur l’accueil il apparaît couché, puis se relève et se pose sur le bloc SNEC ; l’animation est coupée si le visiteur a demandé moins de mouvement.
+- **Couleurs** : calcaire `#e9ecee`, pierre `#303031`, bleu IDO `#3ec0f0` (formes et boutons, jamais du texte sur fond clair), nuit SNEC `#102f4a`, vert SNEC `#1cc6a9`.
+- **Police** : Archivo, hébergée sur le site (licence SIL OFL).
+- **Illustrations** (`visuals.py`) : dessinées avec les formes du logo, anneau, arche, barre et disque bleu. Contour du Gabon : Natural Earth, domaine public.
+- **Photos** : uniquement pour illustrer, toujours avec la mention « Photo d’illustration ». Voir `research/sources-images.md`.
 
 ## Administration IDO Studio
 
 Le site dispose désormais d’un moteur de contenu Cloudflare Pages (`_worker.js`) et d’un dashboard sous `/admin/`.
 
-- Édition visuelle des neuf pages, textes, liens, images, tarifs et métadonnées.
+- Édition visuelle des dix pages, textes, liens, images, tarifs et métadonnées.
 - Ajout, duplication, déplacement et masquage des sections ; création de nouvelles pages.
 - Navigation, logo, pied de page, couleurs et coordonnées partagés.
 - Médiathèque avec optimisation WebP côté navigateur ; fichiers importés limités à 1 Mo après optimisation.
@@ -36,7 +42,7 @@ Après activation par le propriétaire : créer une application Access auto-héb
 
 `cms-build.py` extrait le catalogue de contenus à partir des pages statiques déjà générées. `cms-core.mjs` valide et rend les contenus. `cms-worker.mjs` contient le serveur et les contrôles d’accès. `cms-package.mjs` assemble le Worker et copie le moteur partagé du dashboard. `dist/admin/` contient l’interface. `ido-admin-cloudflare.zip` est le paquet de déploiement.
 
-Séquence de génération : `build.py`, puis `cms-build.py`, puis `cms-package.mjs`. Ne pas régénérer le catalogue lors d’un changement purement administratif : les modifications utilisateur vivent en D1. Toute évolution du catalogue doit préserver les identifiants des champs existants.
+Séquence de génération : `build.py`, puis `cms-build.py`, puis `cms-package.mjs`. Ne pas régénérer le catalogue lors d’un changement purement administratif : les modifications utilisateur vivent en D1. Toute évolution du catalogue doit préserver les identifiants des champs existants. Si la mise en page change au point que ce n’est pas possible, augmenter `version` dans `cms-build.py` : au premier affichage, le brouillon et la version publiée sont archivés dans l’historique (« Avant refonte ») puis remplacés par le nouveau contenu.
 
 `cms-local.mjs` fournit un environnement de test avec SQLite sur `http://127.0.0.1:8792/admin/`. Son accès de développement ne fonctionne qu’avec un environnement local booléen et un hôte loopback ; cet environnement ne fait pas partie des variables Cloudflare. Les données de test locales sont dans `research/cms-local.sqlite` et ne sont pas incluses dans le déploiement.
 

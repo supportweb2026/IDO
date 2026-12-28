@@ -11,8 +11,8 @@ test('Authentication, durable drafts, publication, rollback, uploads and input v
  async function req(path,method='GET',data,options={}){const headers={...(method==='GET'?{}:{Origin:'http://127.0.0.1:8792','Content-Type':'application/json','X-IDO-CSRF':token}),...options.headers};return worker.fetch(new Request('http://127.0.0.1:8792'+path,{method,headers,...(data?{body:typeof data==='string'?data:JSON.stringify(data)}:{})}),options.env||env)}
  let token='';
  const unauthorized=await worker.fetch(new Request('https://ido.ga/admin/api/state',{headers:{'Cf-Access-Authenticated-User-Email':'jimmy.rerambyha@ido.ga','Cf-Access-Jwt-Assertion':'forged.token.value'}}),{IDO_DB:db,ASSETS:staticAssets});assert.equal(unauthorized.status,401);
- const data=await(await req('/admin/api/state')).json();token=data.csrf;assert.equal(data.catalog.pages.length,9);assert.equal(data.revision,0);
- const state=clone(data.state),home=state.pages[0].sections[0],field=catalog.templates[home.template].fields.find(f=>f.value.includes('Le digital au service'));
+ const data=await(await req('/admin/api/state')).json();token=data.csrf;assert.equal(data.catalog.pages.length,10);assert.equal(data.revision,0);
+ const state=clone(data.state),home=state.pages[0].sections[0],field=catalog.templates[home.template].fields.find(f=>f.value.includes('Des fondations solides'));
  assert.ok(field);const key=home.instance+':'+field.id;state.values[key]='Un titre modifié <script>alert(1)</script>';
  const before=await(await req('/')).text();assert.ok(!before.includes('Un titre modifié'));
  assert.equal((await req('/admin/api/draft','PUT',{state,revision:0},{headers:{Origin:'https://example.org'}})).status,403);
@@ -27,7 +27,7 @@ test('Authentication, durable drafts, publication, rollback, uploads and input v
  const restored=await(await req('/admin/api/state')).json();assert.equal(restored.revision,2);assert.equal(restored.state.values[key],undefined);assert.ok((await(await req('/')).text()).includes('Un titre modifié'));
  const invalid=clone(state),urlField=catalog.templates[home.template].fields.find(f=>f.type==='url');invalid.values[home.instance+':'+urlField.id]='javascript:alert(1)';assert.equal((await req('/admin/api/draft','PUT',{state:invalid,revision:2})).status,400);
  const svg=await req('/admin/api/media','POST','<svg onload="alert(1)"></svg>',{headers:{'Content-Type':'image/svg+xml','X-File-Name':'unsafe.svg'}});assert.equal(svg.status,400);
- const img=await fs.readFile(new URL('./dist/assets/collaboration.webp',import.meta.url));
+ const img=await fs.readFile(new URL('./dist/assets/photo-equipe.webp',import.meta.url));
  const uploaded=await worker.fetch(new Request('http://127.0.0.1:8792/admin/api/media',{method:'POST',headers:{Origin:'http://127.0.0.1:8792','X-IDO-CSRF':token,'Content-Type':'image/webp','X-File-Name':'illustration.webp'},body:img}),env);assert.equal(uploaded.status,201);const info=await uploaded.json();const returned=await req(info.url);assert.equal(returned.headers.get('content-type'),'image/webp');assert.deepEqual(Buffer.from(await returned.arrayBuffer()),img);
  const add=clone(restored.state);add.pages.push({id:'page-example',path:'/exemple/',name:'Exemple',title:'Exemple | IDO',description:'Une nouvelle page.',enabled:true,showInMenu:true,sections:[{template:'new-text',instance:'custom-example',visible:true}]});
  const valid=validateState(catalog,add);assert.ok(renderPage(catalog,valid,'/exemple/').includes('href="/exemple/"'));valid.pages.at(-1).enabled=false;assert.equal(renderPage(catalog,valid,'/exemple/'),null);
@@ -38,5 +38,20 @@ test('Authentication, durable drafts, publication, rollback, uploads and input v
  const prod={IDO_DB:db,ASSETS:staticAssets,ACCESS_TEAM_DOMAIN:'ido-test.cloudflareaccess.com',ACCESS_AUD:'test-audience'};
  const auth=async t=>worker.fetch(new Request('https://ido.ga/admin/api/state',{headers:{'Cf-Access-Jwt-Assertion':t}}),prod);
  try{assert.equal((await auth(await jwt('jimmy.rerambyha@ido.ga'))).status,200);assert.equal((await auth(await jwt('someone@example.org'))).status,401);assert.equal((await auth(await jwt('jimmy.rerambyha@ido.ga','wrong'))).status,401);assert.equal((await auth(await jwt('jimmy.rerambyha@ido.ga','test-audience',1))).status,401)}finally{globalThis.fetch=originalFetch}
+ db.close();
+});
+
+test('Un contenu enregistré avec l’ancienne mise en page est archivé puis remplacé, une seule fois',async()=>{
+ const db=sqliteAdapter(':memory:');
+ await db.exec("CREATE TABLE cms_documents (id TEXT PRIMARY KEY, body TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, updated TEXT NOT NULL, actor TEXT NOT NULL)");
+ const old=JSON.stringify({values:{'home-0:f1':'Ancien titre'},pages:[{id:'p0',path:'/',name:'Accueil',title:'Ancien',description:'',enabled:true,sections:[{template:'home-7',instance:'home-7'}]}],theme:{accent:'#21b7e3',background:'#080e1b'},contact:catalog.default.contact});
+ for(const id of ['draft','published'])await db.prepare('INSERT INTO cms_documents VALUES(?,?,3,?,?)').bind(id,old,'2026-10-21','Jimmy').run();
+ for(let i=0;i<2;i++){
+  const isolate=(await import('./cms-worker.mjs?isolate='+i)).default;
+  const body=await(await isolate.fetch(new Request('https://ido.ga/'),{IDO_DB:db,ASSETS:staticAssets})).text();
+  assert.ok(body.includes('Des fondations solides'));assert.ok(!body.includes('#080e1b'));
+ }
+ const rows=(await db.prepare('SELECT * FROM cms_documents').all()).results;assert.deepEqual(rows.map(r=>r.revision),[4,4]);
+ const history=(await db.prepare('SELECT * FROM cms_history').all()).results;assert.equal(history.length,2);assert.ok(history[0].body.includes('Ancien titre'));
  db.close();
 });

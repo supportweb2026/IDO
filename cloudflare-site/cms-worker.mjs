@@ -12,8 +12,18 @@ async function ensure(env){
  if(!initialized)initialized=(async()=>{
   await env.IDO_DB.exec(SCHEMA.replaceAll('; CREATE',';\nCREATE'));const body=JSON.stringify(catalog.default),now=new Date().toISOString();
   await env.IDO_DB.batch(['draft','published'].map(id=>env.IDO_DB.prepare('INSERT OR IGNORE INTO cms_documents (id,body,revision,updated,actor) VALUES (?,?,0,?,?)').bind(id,body,now,'Initialisation')));
+  await migrate(env,body,now);
  })().catch(e=>{initialized=undefined;throw e});
  await initialized;
+}
+// Quand la mise en page change (catalog.version), les contenus enregistrés pour l'ancienne ne correspondent plus :
+// on les archive dans l'historique, puis brouillon et version publiée repartent du nouveau contenu. Sans effet ensuite.
+async function migrate(env,body,now){
+ const stale="COALESCE(json_extract(body,'$.catalog'),1)<>?",v=catalog.version;
+ await env.IDO_DB.batch([
+  env.IDO_DB.prepare('INSERT INTO cms_history(id,body,revision,created,actor,event) SELECT lower(hex(randomblob(16))),body,revision,?,?,? FROM cms_documents WHERE '+stale).bind(now,'Mise à jour du site','Avant refonte',v),
+  env.IDO_DB.prepare('UPDATE cms_documents SET body=?,revision=revision+1,updated=?,actor=? WHERE '+stale).bind(body,now,'Mise à jour du site',v)
+ ]);
 }
 function decode(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))}
 async function identity(request,env){
