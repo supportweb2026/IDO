@@ -125,6 +125,8 @@ export default {async fetch(request,env){
   if(path==='/sitemap.xml'){
    await ensure(env);const {state}=await read(env,'published');return new Response('<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+state.pages.filter(p=>p.enabled).map(p=>'<url><loc>https://ido.ga'+escapeHtml(p.path)+'</loc></url>').join('')+'</urlset>',{headers:{'Content-Type':'application/xml','Cache-Control':'no-cache'}});
   }
+  // Rubrique supprimée le 28/12/2026 : les anciens liens mènent aux expertises.
+  if(path.startsWith('/sites-internet'))return new Response(null,{status:301,headers:{Location:'/solutions/','Cache-Control':'no-cache'}});
   if(path==='/'||/^\/[a-z0-9-]+\/$/.test(path)){
    let state=catalog.default;
    if(env.IDO_DB){await ensure(env);state=(await read(env,'published')).state}

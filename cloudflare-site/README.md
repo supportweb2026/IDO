@@ -4,7 +4,7 @@ Site vitrine français et responsive, avec administration de contenu sur Cloudfl
 
 Refonte de décembre 2026 : logo présenté debout, produits et SNEC mis en avant, illustrations vectorielles à la place des photos, ton institutionnel.
 
-Pages : accueil, produits, SNEC, STAKK, expertises (`/solutions/`), sites et tarifs, hébergement et infogérance, à propos, contact et confidentialité. Les références clients sont celles de la plaquette ; aucun résultat de projet, certification ni témoignage n’est affirmé. Les produits sont décrits par ce qu’ils font, sans annoncer de clients ni de date de disponibilité.
+Pages : accueil, produits, SNEC, STAKK, expertises (`/solutions/`), hébergement et infogérance, à propos, contact et confidentialité. Les références clients sont celles de la plaquette ; aucun résultat de projet, certification ni témoignage n’est affirmé. Les produits sont décrits par ce qu’ils font, sans annoncer de clients ni de date de disponibilité.
 
 `dist/` est le dossier à publier. `build.py` régénère les pages, le sitemap, les en-têtes et les illustrations. Le CSS (`site.css`) et le JavaScript sont dans `dist/assets/`.
 
@@ -26,7 +26,7 @@ Prévisualisation : lancer un serveur HTTP sur `dist/`, ou `node cms-local.mjs` 
 
 Le site dispose désormais d’un moteur de contenu Cloudflare Pages (`_worker.js`) et d’un dashboard sous `/admin/`.
 
-- Édition visuelle des dix pages, textes, liens, images, tarifs et métadonnées.
+- Édition visuelle des neuf pages, textes, liens, images et métadonnées.
 - Ajout, duplication, déplacement et masquage des sections ; création de nouvelles pages.
 - Navigation, logo, pied de page, couleurs et coordonnées partagés.
 - Médiathèque avec optimisation WebP côté navigateur ; fichiers importés limités à 1 Mo après optimisation.

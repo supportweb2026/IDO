@@ -35,7 +35,7 @@ class Tree(HTMLParser):
     def handle_charref(self,n):self.stack[-1].children.append('&#'+n+';')
     def handle_decl(self,d):self.stack[-1].children.append('<!'+d+'>')
 
-catalog={'version':4,'templates':{},'pages':[],'assets':[]}
+catalog={'version':5,'templates':{},'pages':[],'assets':[]}
 def editable(node,tid,label):
     fields=[]
     def field(value,kind,label):
@@ -63,7 +63,7 @@ def editable(node,tid,label):
     walk(node)
     catalog['templates'][tid]={'id':tid,'label':label,'html':node.serialize(),'fields':fields}
 
-titles={'/':'Accueil','/produits/':'Produits','/snec/':'SNEC','/stakk/':'STAKK','/solutions/':'Expertises','/sites-internet/':'Sites internet et tarifs','/cloud-maintenance/':'Hébergement et infogérance','/a-propos/':'À propos','/contact/':'Contact','/confidentialite/':'Confidentialité'}
+titles={'/':'Accueil','/produits/':'Produits','/snec/':'SNEC','/stakk/':'STAKK','/solutions/':'Expertises','/cloud-maintenance/':'Hébergement et infogérance','/a-propos/':'À propos','/contact/':'Contact','/confidentialite/':'Confidentialité'}
 # « catalog » marque la version de mise en page : voir migrate() dans cms-worker.mjs.
 default={'catalog':catalog['version'],'values':{},'pages':[],'theme':{'accent':'#3ec0f0','background':'#e9ecee'},'contact':{'email':'contact@ido.ga','phone1':'+241 77 97 02 55','address':'Résidence Onyx, Batterie IV, Libreville','hours':'Lundi au vendredi · 08h00 – 17h30'},'revision':0}
 for index,(path,name) in enumerate(titles.items()):

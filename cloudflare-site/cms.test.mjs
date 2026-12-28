@@ -11,9 +11,10 @@ test('Authentication, durable drafts, publication, rollback, uploads and input v
  async function req(path,method='GET',data,options={}){const headers={...(method==='GET'?{}:{Origin:'http://127.0.0.1:8792','Content-Type':'application/json','X-IDO-CSRF':token}),...options.headers};return worker.fetch(new Request('http://127.0.0.1:8792'+path,{method,headers,...(data?{body:typeof data==='string'?data:JSON.stringify(data)}:{})}),options.env||env)}
  let token='';
  const unauthorized=await worker.fetch(new Request('https://ido.ga/admin/api/state',{headers:{'Cf-Access-Authenticated-User-Email':'jimmy.rerambyha@ido.ga','Cf-Access-Jwt-Assertion':'forged.token.value'}}),{IDO_DB:db,ASSETS:staticAssets});assert.equal(unauthorized.status,401);
- const data=await(await req('/admin/api/state')).json();token=data.csrf;assert.equal(data.catalog.pages.length,10);assert.equal(data.revision,0);
+ const data=await(await req('/admin/api/state')).json();token=data.csrf;assert.equal(data.catalog.pages.length,9);assert.equal(data.revision,0);
  const state=clone(data.state),home=state.pages[0].sections[0],field=catalog.templates[home.template].fields.find(f=>f.value.includes('Des fondations solides'));
  assert.ok(field);const key=home.instance+':'+field.id;state.values[key]='Un titre modifié <script>alert(1)</script>';
+ const ancien=await req('/sites-internet/');assert.equal(ancien.status,301);assert.equal(ancien.headers.get('location'),'/solutions/');
  const before=await(await req('/')).text();assert.ok(!before.includes('Un titre modifié'));
  assert.equal((await req('/admin/api/draft','PUT',{state,revision:0},{headers:{Origin:'https://example.org'}})).status,403);
  assert.equal((await req('/admin/api/draft','PUT',{state,revision:0},{headers:{'X-IDO-CSRF':'wrong'}})).status,403);

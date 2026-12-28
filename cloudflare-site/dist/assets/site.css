@@ -237,20 +237,16 @@ nav .btn{margin-left:10px}
 .etapes li::before{content:'0' counter(e);display:block;margin-bottom:54px;font:500 .74rem Repere,ui-monospace,monospace;color:#4f6573}
 .etapes h3{font-size:1.55rem}
 .etapes p{margin:12px 0 0;color:var(--schiste)}
-.tarifs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
-.tarif{grid-column:span 2;background:var(--calcaire);border-radius:16px;padding:32px;display:flex;flex-direction:column;align-items:stretch}
-.tarif:nth-child(n+4){grid-column:span 3}
-.t3 .tarif{grid-column:span 2}
-.tarif h3{font:540 .78rem Repere,ui-monospace,monospace;letter-spacing:.04em}
-.tarif .btn{margin-top:auto;background:#d9dfe2}
-.tarif .btn:hover{background:var(--encre)}
-.prix{font-size:clamp(2rem,3vw,2.9rem);line-height:1.05;margin:22px 0 20px;letter-spacing:-.045em}
-.prix small{display:block;font-size:.95rem;letter-spacing:0;line-height:1.4;color:var(--schiste);margin-top:8px}
+.formules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.formule{background:var(--calcaire);border-radius:16px;padding:32px;display:flex;flex-direction:column;align-items:stretch}
+.formule h3{font-size:clamp(1.9rem,2.6vw,2.5rem);line-height:1.05;margin:0 0 18px;letter-spacing:-.045em}
+.formule .btn{margin-top:auto;background:#d9dfe2}
+.formule .btn:hover{background:var(--encre)}
 .note{font-size:.92rem;color:var(--schiste);margin:16px 0 0}
 .offre{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,6vw,96px);align-items:center}
 .offre+.offre{margin-top:72px;padding-top:72px;border-top:1px solid var(--trait)}
 .offre>div:last-child{background:var(--calcaire);border-radius:16px;padding:clamp(26px,3vw,44px)}
-.offre>div:last-child .prix{margin-top:0}
+.offre>div:last-child p{font-size:clamp(1.15rem,1.5vw,1.35rem);line-height:1.4}
 .offre>div:last-child .btn.contour{background:#d9dfe2}.offre>div:last-child .btn.contour:hover{background:var(--encre)}
 .technos>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;padding:26px 0;border-top:1px solid var(--trait);font-size:1.25rem;letter-spacing:-.015em}
 .technos>div:last-child{border-bottom:1px solid var(--trait)}
@@ -330,7 +326,7 @@ nav .btn{margin:14px 0 0;padding:18px}
 .suivi-textes li{min-height:46svh;justify-content:flex-start;padding-top:44px}
 .suivi-textes p{max-width:none}
 .ecran::before{content:none}
-.tarif,.tarif:nth-child(n+4),.t3 .tarif{grid-column:1/-1}
+.formules{grid-template-columns:minmax(0,1fr)}
 .colonnes.c3,.etapes.trois{grid-template-columns:1fr}
 .fiche{grid-template-columns:1fr;gap:24px;min-height:0}
 .fiche h3{padding-top:34px;margin-top:0}

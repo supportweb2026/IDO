@@ -142,19 +142,6 @@ def serveurs():
     svg('illus-cloud.svg', 600, 346, b)
 
 
-def ecrans():
-    b = bar(40, 40, 400, 270, PIERRE) + bar(52, 70, 376, 228, CLAIR)
-    b += disc(62, 55, 5, BLEU) + disc(78, 55, 5, GRIS) + disc(94, 55, 5, GRIS)
-    b += bar(72, 92, 150, 20, PIERRE) + bar(72, 122, 120, 9, GRIS) + bar(72, 138, 134, 9, GRIS) + bar(72, 164, 74, 24, BLEU)
-    b += figure(330, 206, 1.1, NUIT) + bar(52, 206, 376, 8, PIERRE)
-    for x in (72, 192, 312):
-        b += bar(x, 232, 96, 48, '#e4e8ea')
-    b += bar(430, 130, 124, 216, PIERRE) + bar(440, 146, 104, 182, CLAIR)
-    b += disc(492, 190, 26, BLEU) + bar(454, 232, 76, 10, PIERRE) + bar(454, 250, 60, 8, GRIS) + bar(454, 280, 76, 24, NUIT)
-    b += bar(0, 330, 430, 16, PIERRE) + bar(554, 330, 46, 16, PIERRE)
-    svg('illus-sites.svg', 600, 346, b)
-
-
 def carte():
     """Contour réel du Gabon (Natural Earth 1:10 000 000) et les neuf chefs-lieux. SVG en ligne, animé par .suivi (site.css)."""
     contour = (ROOT / 'sources' / 'gabon.path').read_text().strip()
@@ -213,12 +200,6 @@ PICTOS = {
     'messagerie': _r(5, 12, 36, 27, 4) + _p('M7 16l16 13 16-13') + _d(40, 11, 5.5),
     'assistance': _p('M9 27v-4a15 15 0 0 1 30 0v4M39 36c0 4-4 6-9 6') + _r(5, 25, 8, 12) + _r(35, 25, 8, 12) + _d(26, 42, 4),
     'direction': _o(24, 24, 18) + _p('M33 15l-5.5 12.500L15 33l5.500-12.500z') + _d(24, 24, 3.2),
-    'connectee': _r(9, 9, 30, 22) + _p('M4 40h40') + _d(24, 20, 5),
-    'start': _r(5, 8, 38, 32, 4) + _p('M5 18h38M13 26h13M13 32h21') + _d(12, 13, 2.6),
-    'business': _p('M6 38 18 25l8 7 9-11') + _p('M6 8v34h36') + _d(38, 14, 5.5),
-    'premium': _o(22, 16, 8) + _p('M6 41v-1a16 16 0 0 1 32 0v1') + _d(39, 11, 5),
-    'e-commerce': _p('M4 8h6l6 23h20l6-16H12') + _d(19, 40, 4) + _d(33, 40, 4),
-    'platform': _r(7, 7, 14, 14) + _r(27, 7, 14, 14) + _r(7, 27, 14, 14) + _d(34, 34, 8),
 }
 
 
@@ -226,5 +207,5 @@ def picto(nom): return f'<svg class="picto" viewBox="0 0 48 48" aria-hidden="tru
 
 
 def create_all():
-    for f in (stakk, gestia, auralis, echo, voiceiq, skatta, socle, equipe, mur, serveurs, ecrans):
+    for f in (stakk, gestia, auralis, echo, voiceiq, skatta, socle, equipe, mur, serveurs):
         f()
