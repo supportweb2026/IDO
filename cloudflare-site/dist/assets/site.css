@@ -167,7 +167,8 @@ nav .btn{margin-left:10px}
 .grille>*{position:relative;display:grid;place-items:center;text-align:center;border-radius:0!important;border:1px solid var(--l)!important;margin:0 -1px -1px 0;transition:none}
 .grille>:hover,.grille>[aria-pressed=true]{--l:var(--bleu);z-index:1}
 .references{--n:4;margin-bottom:44px}
-.references li{min-height:132px;padding:18px;font-size:clamp(1.05rem,1.45vw,1.3rem);line-height:1.2;letter-spacing:-.015em;font-weight:480}
+.references li{min-height:168px;padding:22px;background:#fff}
+.references img{height:auto;max-width:100%}
 .references:last-child{margin-bottom:0}
 .references+.lien{display:table;margin-inline:auto}
 
@@ -342,7 +343,7 @@ nav .btn{margin:14px 0 0;padding:18px}
 .colonnes,.etapes{grid-template-columns:1fr}
 .colonnes>div,.etapes li{min-height:0}
 .etapes li::before{margin-bottom:28px}
-.references{--n:2}.references li{min-height:104px;overflow-wrap:anywhere}
+.references{--n:2}.references li{min-height:138px;padding:16px}
 .onglets{--n:2}.onglets button{height:88px}
 .technos>div{grid-template-columns:1fr;gap:4px}
 .barre-socle{gap:14px;padding:24px 18px}.barre-socle img{width:54px}

@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib, html, json, re, shutil
 import visuals
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'dist'
@@ -85,8 +86,18 @@ carrousel = ('<div class="vitrine"><div class="onglets grille">' + ''.join(f'<bu
     f'<a class="fiche" href="{"/stakk/" if i == "stakk" else "/produits/#" + i}"><div>{logo_produit(i, n, d)}<h3>{dom}</h3><p>{val}</p></div>{img(f"illus-{i}.svg", "", 340, 290, "fiche-illus")}</a>'
     for i, n, d, dom, val, _ in PRODUITS) + '</div></div>' + f'<a class="barre-socle" href="/snec/"><img src="{A}icone-snec-blanc.svg" alt="" width="84" height="52" loading="lazy"><span>SNEC, le socle commun</span></a>')
 
-REFERENCES = ['Présidence de la République gabonaise', 'CNAMGS', 'SEEG', 'TotalEnergies', 'BGFIBank', 'Fondation BGFIBank', 'BGFIBourse', 'Ecobank', 'Moov Africa', 'Finatra', 'SOBRAGA']
-references = liste(REFERENCES, 'references grille')
+# (nom, fichier dans sources/clients, largeur affichée) : largeurs réglées pour un poids visuel égal.
+REFERENCES = [('Présidence de la République gabonaise', 'presidence', 158), ('CNAMGS', 'cnamgs', 82), ('SEEG', 'seeg', 88), ('TotalEnergies', 'totalenergies', 124),
+              ('BGFIBank', 'bgfibank', 142), ('Fondation BGFIBank', 'fondation-bgfibank', 160), ('BGFIBourse', 'bgfibourse', 160), ('Ecobank', 'ecobank', 92),
+              ('Moov Africa', 'moov-africa', 110), ('Finatra', 'finatra', 142), ('SOBRAGA', 'sobraga', 166)]
+
+
+def logo_client(nom, fichier, largeur):
+    w, h = Image.open(OUT / f'assets/client-{fichier}.webp').size
+    return img(f'client-{fichier}.webp', nom, largeur, round(largeur * h / w))
+
+
+references = liste([logo_client(*r) for r in REFERENCES], 'references grille')
 ETAPES = [('Cadrer', 'Objectifs, périmètre, données concernées, responsabilités et indicateurs de réussite sont écrits et validés avec vous.'),
           ('Éprouver', 'Un site pilote fonctionne en conditions réelles. Nous corrigeons avant d’étendre.'),
           ('Déployer', 'Le service s’étend par vagues, avec formation des équipes et assistance à chaque ouverture.'),
@@ -153,7 +164,6 @@ body += section('<div id="build">' + titre('Ce que nous construisons.') + colonn
     ('Intégration', 'Reprise de l’existant, échanges entre systèmes, API et paiement mobile.', None)], pictos=('portail', 'gestion', 'mobile', 'integration')) + '</div>')
 body += section(titre('Conduire un projet d’envergure.', 'La même méthode vaut pour une direction ou pour un programme national.') + etapes, 'section-claire')
 body += section(titre('Technologies maîtrisées.', 'Des technologies ouvertes et éprouvées, pour limiter votre dépendance à un seul fournisseur.') + '<dl class="technos">' + ''.join(f'<div><dt>{visuals.picto(i)}{t}</dt><dd>{d}</dd></div>' for i, t, d in [('code', 'Applications', 'PHP, Laravel, JavaScript, Vue.js, React, Flutter'), ('infrastructure', 'Infrastructure', 'Linux, Docker, Nginx, virtualisation'), ('donnees', 'Bases de données', 'MySQL, PostgreSQL, Redis'), ('ia', 'Intelligence artificielle', 'Modèles de langage, agents, recherche documentaire'), ('securite', 'Sécurité', 'Pare-feu, VPN, supervision, gestion des identités, sauvegardes')]) + '</dl>')
-body += section('<div class="offre"><div>' + visuals.picto('pme') + titre('PME Digital', 'Clients, devis, factures, stocks, congés et documents : un environnement de gestion à la mesure de votre entreprise.') + btn('/contact/?offre=PME%20Digital', 'Demander un devis', 'contour') + '</div><div><p class="prix">1 500 000 <small>FCFA, mise en place à partir de</small></p><p>Accompagnement, hébergement et maintenance à partir de 150 000 FCFA par mois.</p></div></div>', 'section-claire')
 page('/solutions/', 'Ingénierie logicielle', 'Portails institutionnels, applications métiers, progiciels et applications mobiles conçus, hébergés et maintenus par IDO à Libreville.', body)
 
 
@@ -198,7 +208,7 @@ body += section(titre('Ils nous font confiance') + references + lien(version('pl
 page('/a-propos/', 'À propos d’IDO', 'IDO, Ingénierie Digitale et Optimisation : société gabonaise d’ingénierie numérique installée à Libreville, près de dix ans d’expérience.', body)
 
 # --- Contact ---
-options = ''.join(f'<option>{o}</option>' for o in ['Projet institutionnel', 'SNEC', 'STAKK', 'Gestia', 'Auralis', 'ECHO', 'VoiceIQ', 'Skatta', 'Solution métier', 'Site internet', 'IDO START', 'IDO BUSINESS', 'IDO PREMIUM', 'IDO E-COMMERCE', 'IDO PLATFORM', 'Entreprise connectée', 'PME Digital', 'Hébergement', 'Domaines', 'Messagerie', 'Infrastructure', 'All Inclusive ESSENTIAL', 'All Inclusive BUSINESS', 'All Inclusive PREMIUM', 'Infogérance', 'DSI externalisée', 'Autre projet'])
+options = ''.join(f'<option>{o}</option>' for o in ['Projet institutionnel', 'SNEC', 'STAKK', 'Gestia', 'Auralis', 'ECHO', 'VoiceIQ', 'Skatta', 'Solution métier', 'Site internet', 'IDO START', 'IDO BUSINESS', 'IDO PREMIUM', 'IDO E-COMMERCE', 'IDO PLATFORM', 'Entreprise connectée', 'Hébergement', 'Domaines', 'Messagerie', 'Infrastructure', 'All Inclusive ESSENTIAL', 'All Inclusive BUSINESS', 'All Inclusive PREMIUM', 'Infogérance', 'DSI externalisée', 'Autre projet'])
 body = ouverture('Présentez-nous votre projet.', 'Institution, entreprise ou partenaire : dites-nous ce que vous cherchez à accomplir. Nous vous proposons un premier rendez-vous, à Libreville ou à distance.')
 body += section(f'''<div class="contact"><div><h2>Nous joindre</h2><h3>E-mail</h3><p><a class="mail" href="mailto:contact@ido.ga">contact@ido.ga</a></p><h3>Adresse</h3><p>Résidence Onyx, Batterie IV, Libreville, Gabon</p>{lien('https://www.google.com/maps/search/?api=1&query=R%C3%A9sidence+Onyx+Batterie+IV+Libreville+Gabon', 'Voir sur la carte')}<h3>Horaires</h3><p>Lundi au vendredi<br>08h00 à 17h30</p></div><form id="contact-form"><h2>Décrire votre projet</h2><p>Votre message est préparé ici, puis envoyé à contact@ido.ga depuis votre messagerie.</p><label for="name">Votre nom *</label><input id="name" name="name" autocomplete="name" maxlength="100" required><label for="company">Votre organisation</label><input id="company" name="company" autocomplete="organization" maxlength="150"><label for="service">Sujet *</label><select id="service" name="service" required><option value="">Choisir un sujet</option>{options}</select><label for="message">Votre besoin *</label><textarea id="message" name="message" rows="6" required maxlength="3000" placeholder="Votre objectif, les utilisateurs concernés, votre calendrier"></textarea><button class="btn primary" type="submit">Préparer mon e-mail</button><p class="note">Votre messagerie s’ouvre avec le message ; vous décidez de l’envoyer. Ce site ne conserve pas ces informations.</p><p id="form-status" role="status"></p><button id="copier" class="btn contour" type="button" hidden>Copier le message</button></form></div>''')
 page('/contact/', 'Contact', 'Contactez IDO à Libreville : contact@ido.ga, Résidence Onyx, Batterie IV. Projets institutionnels, produits, hébergement et sécurité.', body, False)

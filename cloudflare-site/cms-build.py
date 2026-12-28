@@ -35,7 +35,7 @@ class Tree(HTMLParser):
     def handle_charref(self,n):self.stack[-1].children.append('&#'+n+';')
     def handle_decl(self,d):self.stack[-1].children.append('<!'+d+'>')
 
-catalog={'version':3,'templates':{},'pages':[],'assets':[]}
+catalog={'version':4,'templates':{},'pages':[],'assets':[]}
 def editable(node,tid,label):
     fields=[]
     def field(value,kind,label):
