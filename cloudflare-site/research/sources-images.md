@@ -1,9 +1,9 @@
 # Sources des visuels
 
-- collaboration.webp : Andrea Piacquadio / Pexels, https://www.pexels.com/photo/group-of-multiracial-colleagues-working-on-laptop-together-in-modern-workspace-3931436/
-- developpement.webp : Naboth Otieno / Pexels, https://www.pexels.com/photo/man-working-on-computer-in-an-office-19805876/
-- Licence Pexels : https://www.pexels.com/license/ (consultée le 21 octobre 2026).
-- stakk-agents.svg et snec-infrastructure.svg : illustrations conceptuelles originales en SVG, sans représentation d’une interface produit existante.
-- sites-responsive.svg : maquettes fictives originales, présentées comme exemples de design. Aucun client ou résultat réel n’est revendiqué.
+- photo-serveurs.webp, photo-equipe.webp, photo-poste.webp : fichiers fournis par IDO le 28 décembre 2026, recadrés et compressés. Banque d’images et licence d’origine à confirmer par IDO.
+- illus-*.svg : illustrations originales générées par `visuals.py`.
+- illus-gabon.svg : contour Natural Earth 1:10 000 000 (domaine public), via le paquet npm world-atlas.
+- logo-*.svg, ido-debout*.svg, icone-snec-blanc.svg : pack « Logos IDO et produits » du 21 décembre 2026. Le logo ECHO y est indiqué comme une proposition à valider.
+- archivo.woff2 : Archivo, licence SIL Open Font License 1.1.
 
 Les photos sont des images d’illustration. Elles ne sont pas présentées comme l’équipe ou les locaux d’IDO.

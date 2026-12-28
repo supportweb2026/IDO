@@ -15,7 +15,7 @@ export function renderBlock(catalog,state,template,instance){
   if(key)return escapeHtml(instance+':'+id);
   const f=fields[id];let value=fieldValue(catalog,state,instance,f);
   if(state.contact.hours!==catalog.default.contact.hours){
-   if(['Lun. – ven. · 08h00 – 17h30','Lundi au vendredi'].includes(value.trim()))value=state.contact.hours;
+   if(['Lundi au vendredi, 08h00 à 17h30','Lundi au vendredi'].includes(value.trim()))value=state.contact.hours;
    else if(value.trim()==='08h00 à 17h30')value='';
   }
   if((f.type==='url'||f.type==='image')&&!safeUrl(value,f.type==='image'))value=f.value;
@@ -30,11 +30,11 @@ export function renderPage(catalog,state,path,preview=false){
  const extraLinks=state.pages.filter(p=>p.enabled&&p.showInMenu).map(p=>'<a href="'+escapeHtml(p.path)+'">'+escapeHtml(p.name)+'</a>').join('');
  if(extraLinks)doc=doc.replace('</nav>',extraLinks+'</nav>');
  doc=doc.replace(/<a ([^>]*?)href="([^"]+)"([^>]*)>/g,(all,before,href,after)=>all.replace(/ aria-current(?:="[^"]*")?/g,'').replace(/>$/,href===path?' aria-current="page">':'>'));
- const c=state.contact;const phone1=c.phone1.replace(/\D/g,''),phone2=c.phone2.replace(/\D/g,'');
+ const c=state.contact;const phone1=c.phone1.replace(/\D/g,'');
  // Shared contact changes apply to all occurrences, including structured data.
- doc=doc.replaceAll('+241 77 97 02 55',escapeHtml(c.phone1)).replaceAll('+241 66 53 96 98',escapeHtml(c.phone2)).replaceAll('tel:+24177970255','tel:+'+phone1).replaceAll('tel:+24166539698','tel:+'+phone2).replaceAll('+24177970255','+'+phone1).replaceAll('Quartier Louis, Libreville',escapeHtml(c.address));
- const config=JSON.stringify({whatsapp:phone1}).replace(/</g,'\\u003c');
- const style='<style>:root{--ido-accent:'+state.theme.accent+';--ido-background:'+state.theme.background+'}body{background:var(--ido-background)}.primary{background:var(--ido-accent)}em,.text-link{color:var(--ido-accent)}[data-ido-field]{white-space:pre-line}.cms-photo{width:100%;height:auto;border-radius:8px}</style>';
+ doc=doc.replaceAll('+241 77 97 02 55',escapeHtml(c.phone1)).replaceAll('contact@ido.ga',escapeHtml(c.email)).replaceAll('tel:+24177970255','tel:+'+phone1).replaceAll('+24177970255','+'+phone1).replaceAll('Résidence Onyx, Batterie IV, Libreville',escapeHtml(c.address));
+ const config=JSON.stringify({email:c.email}).replace(/</g,'\\u003c');
+ const style='<style>:root{--bleu:'+state.theme.accent+';--calcaire:'+state.theme.background+'}[data-ido-field]{white-space:pre-line}.cms-photo{width:100%;height:auto;border-radius:8px}</style>';
  doc=doc.replace('</head>',style+'<script id="ido-site-config" type="application/json">'+config+'</script>'+(preview?'<script src="/admin/assets/bridge.js" defer></script>':'')+'</head>');
  if(preview)doc=doc.replace('name="robots"','name="previous-robots"').replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');
  return doc;
@@ -43,7 +43,7 @@ export function validateState(catalog,input){
  const bad=m=>{throw new Error(m)};
  if(!input||!Array.isArray(input.pages)||!input.values||typeof input.values!=='object'||Array.isArray(input.values))bad('Format du contenu invalide.');
  if(input.pages.length<1||input.pages.length>40)bad('Le site doit contenir entre 1 et 40 pages.');
- const state={values:{},pages:[],theme:{},contact:{},revision:0};const allowed=new Map();
+ const state={catalog:catalog.version,values:{},pages:[],theme:{},contact:{},revision:0};const allowed=new Map();
  for(const tid of ['header','footer'])for(const f of catalog.templates[tid].fields)allowed.set(tid+':'+f.id,f);
  const paths=new Set(),instances=new Set();
  for(const p of input.pages){
@@ -69,8 +69,9 @@ export function validateState(catalog,input){
   if(v!==f.value)state.values[k]=v;
  }
  for(const key of ['accent','background']){if(!/^#[a-fA-F0-9]{6}$/.test(input.theme?.[key]||''))bad('Couleur invalide.');state.theme[key]=input.theme[key]}
- for(const key of ['phone1','phone2','address','hours']){const v=input.contact?.[key];if(typeof v!=='string'||v.length>250||!v.trim())bad('Coordonnées invalides.');state.contact[key]=v.trim()}
- for(const key of ['phone1','phone2'])if(!/^\+?[\d ()-]{7,35}$/.test(state.contact[key]))bad('Numéro de téléphone invalide.');
+ for(const key of ['email','phone1','address','hours']){const v=input.contact?.[key]??catalog.default.contact[key];if(typeof v!=='string'||v.length>250||!v.trim())bad('Coordonnées invalides.');state.contact[key]=v.trim()}
+ if(!/^\+?[\d ()-]{7,35}$/.test(state.contact.phone1))bad('Numéro de téléphone invalide.');
+ if(!/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(state.contact.email))bad('Adresse e-mail invalide.');
  if(JSON.stringify(state).length>800000)bad('Le contenu dépasse la taille autorisée.');
  return state;
 }
