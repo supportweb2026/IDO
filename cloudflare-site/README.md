@@ -23,21 +23,15 @@ Le site dispose désormais d’un moteur de contenu Cloudflare Pages (`_worker.j
 - Navigation, logo, pied de page, couleurs et coordonnées partagés.
 - Médiathèque avec optimisation WebP côté navigateur ; fichiers importés limités à 1 Mo après optimisation.
 - Brouillons persistants, publication explicite et restauration des versions précédentes dans le brouillon.
-- Stockage D1 lié sous `IDO_DB`, base `ido-site-cms` (`1471ff66-891f-4863-8deb-897ef9aeefcb`).
-- Connexion prévue via Cloudflare Access, autorisation limitée à `jimmy.rerambyha@ido.ga`. Vérification serveur de la signature JWT, du domaine émetteur, de l’audience, de l’expiration et de l’e-mail. Les écritures exigent aussi une origine identique et un jeton anti-CSRF.
-
-### Activation de la connexion en attente
-
-Cloudflare Zero Trust n’est pas activé sur le compte. Le formulaire d’activation gratuit demande une carte, une adresse de facturation et l’acceptation de conditions permettant de facturer d’éventuels dépassements. L’agent n’a soumis ni paiement ni acceptation de ces conditions. Le dashboard en production refuse donc tout accès administrateur tant que la configuration de connexion est absente.
-
-Après activation par le propriétaire : créer une application Access auto-hébergée pour `ido.ga/admin` et ses sous-chemins, avec code e-mail à usage unique et une politique autorisant exclusivement `jimmy.rerambyha@ido.ga`. Copier le domaine d’équipe dans `ACCESS_TEAM_DOMAIN` (sans schéma) et l’audience de l’application dans `ACCESS_AUD`, comme variables de production du projet Pages ; redéployer. Protéger tous les chemins `/admin/*`, notamment API, aperçu et fichiers de l’interface. Le serveur refuse les accès par les URL pages.dev en l’absence d’un JWT valide. Ne pas configurer de contournement d’authentification en production.
+- Données du contenu dans une base Cloudflare D1.
+- Accès à l'administration réservé ; sa configuration n'est pas décrite dans ce dépôt public.
 
 ### Sources et génération
 
-`cms-build.py` extrait le catalogue de contenus à partir des pages statiques déjà générées. `cms-core.mjs` valide et rend les contenus. `cms-worker.mjs` contient le serveur et les contrôles d’accès. `cms-package.mjs` assemble le Worker et copie le moteur partagé du dashboard. `dist/admin/` contient l’interface. `ido-admin-cloudflare.zip` est le paquet de déploiement.
+`cms-build.py` extrait le catalogue de contenus à partir des pages statiques déjà générées. `cms-core.mjs` valide et rend les contenus. `cms-worker.mjs` contient le serveur. `cms-package.mjs` assemble le Worker et copie le moteur partagé du dashboard. `dist/admin/` contient l’interface. `ido-admin-cloudflare.zip` est le paquet de déploiement.
 
 Séquence de génération : `build.py`, puis `cms-build.py`, puis `cms-package.mjs`. Ne pas régénérer le catalogue lors d’un changement purement administratif : les modifications utilisateur vivent en D1. Toute évolution du catalogue doit préserver les identifiants des champs existants.
 
-`cms-local.mjs` fournit un environnement de test avec SQLite sur `http://127.0.0.1:8792/admin/`. Son accès de développement ne fonctionne qu’avec un environnement local booléen et un hôte loopback ; cet environnement ne fait pas partie des variables Cloudflare. Les données de test locales sont dans `research/cms-local.sqlite` et ne sont pas incluses dans le déploiement.
+`cms-local.mjs` fournit un environnement de test avec SQLite sur `http://127.0.0.1:8792/admin/`. Les données de test locales sont dans `research/cms-local.sqlite` et ne sont pas incluses dans le déploiement.
 
-Tests : `node --test cms.test.mjs`. Ils vérifient l’authentification, les JWT signés, les protections CSRF, la persistance, les conflits de révisions, la séparation brouillon/publication, la restauration et les imports de médias. La sélection de texte, l’enregistrement après rechargement et la publication ont aussi été vérifiés dans le navigateur local.
+Tests : `node --test cms.test.mjs`. Ils vérifient l’accès, la persistance, les conflits de révisions, la séparation brouillon/publication, la restauration et les imports de médias. La sélection de texte, l’enregistrement après rechargement et la publication ont aussi été vérifiés dans le navigateur local.
